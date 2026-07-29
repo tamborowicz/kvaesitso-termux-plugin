@@ -77,18 +77,9 @@ class TermuxCommandProvider : FileProvider(
         }
 
         return matches.map { cmd ->
-            val intent = Intent(TERMUX_RUN_COMMAND).apply {
-                setClassName(TERMUX_PACKAGE, "com.termux.app.RunCommandService")
-                putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/sh")
-                putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", cmd.command))
-                putExtra("com.termux.RUN_COMMAND_BACKGROUND", false)
-                putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
-            }
-
-            // We encode the launch intent as a URI string.
-            // Kvaesitso will use ACTION_VIEW with this URI to open the result.
-            // Since Termux uses a service intent (not a data URI), we use a
-            // custom scheme and launch via the settings activity as trampoline.
+            // We encode the command as a custom URI.
+            // Kvaesitso opens it with ACTION_VIEW, SettingsActivity
+            // catches it and forwards to Termux via RUN_COMMAND service.
             val launchUri = Uri.Builder()
                 .scheme("termux-cmd")
                 .authority("run")
