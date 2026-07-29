@@ -102,12 +102,13 @@ class TermuxCommandProvider : FileProvider(
                 mimeType = "text/x-shellscript",
                 size = cmd.command.encodeToByteArray().size.toLong(),
                 path = "~/# ${cmd.command}",
+                isDirectory = false,
             )
         }
     }
 
     override suspend fun getPluginState(): PluginState {
-        val context = context ?: return PluginState.Error
+        val context = context ?: return PluginState.Ready()
         val termuxInstalled = try {
             context.packageManager.getApplicationInfo(TERMUX_PACKAGE, 0)
             true

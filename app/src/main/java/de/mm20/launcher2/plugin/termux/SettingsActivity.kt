@@ -19,10 +19,6 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val prefs = getSharedPreferences("termux_commands", MODE_PRIVATE)
-        val currentCommands = prefs.getString("commands", "") ?: ""
-
-        var commandsText by remember { mutableStateOf(currentCommands) }
-        var saved by remember { mutableStateOf(false) }
 
         // Check if launched from our custom URI (termux-cmd://run?cmd=...)
         intent?.data?.let { uri ->
@@ -39,6 +35,10 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
+                    val currentCommands = prefs.getString("commands", "") ?: ""
+                    var commandsText by remember { mutableStateOf(currentCommands) }
+                    var saved by remember { mutableStateOf(false) }
+
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
