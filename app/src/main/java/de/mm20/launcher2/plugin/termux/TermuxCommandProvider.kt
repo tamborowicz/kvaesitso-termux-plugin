@@ -32,23 +32,16 @@ class TermuxCommandProvider : FileProvider(
     companion object {
         private const val TAG = "TermuxPlugin"
         private const val TERMUX_PACKAGE = "com.termux"
-        private const val TERMUX_RUN_COMMAND = "com.termux.RUN_COMMAND"
-    }
-
-    private var userCommands: List<TermuxCommand> = emptyList()
-    private var disabledBuiltin: Set<String> = emptySet()
-
-    override fun onCreate(): Boolean {
-        val ctx = context
-        if (ctx != null) {
-            val prefs = ctx.getSharedPreferences("termux_commands", android.content.Context.MODE_PRIVATE)
-            userCommands = loadUserCommands()
-            disabledBuiltin = BuiltinCommands.loadDisabled(prefs)
-        }
-        return super.onCreate()
     }
 
     override suspend fun search(query: String, params: SearchParams): List<File> {
+        // Read prefs fresh each search so settings changes (toggles, user commands)
+        // are reflected immediately without restarting Kvaesitso.
+        val ctx = context ?: return emptyList()
+        val prefs = ctx.getSharedPreferences("termux_commands", android.content.Context.MODE_PRIVATE)
+        val disabledBuiltin = BuiltinCommands.loadDisabled(prefs)
+        val userCommands = loadUserCommands(prefs)
+
         val activeBuiltin = BuiltinCommands.commands.filter { it.label !in disabledBuiltin }
         val allCommands = activeBuiltin + userCommands
         val q = query.lowercase().trim()
@@ -113,10 +106,8 @@ class TermuxCommandProvider : FileProvider(
         return PluginState.Ready()
     }
 
-    private fun loadUserCommands(): List<TermuxCommand> {
-        val context = context ?: return emptyList()
+    private fun loadUserCommands(prefs: android.content.SharedPreferences): List<TermuxCommand> {
         return try {
-            val prefs = context.getSharedPreferences("termux_commands", android.content.Context.MODE_PRIVATE)
             val raw = prefs.getString("commands", "") ?: ""
             raw.lines()
                 .mapNotNull { line ->
