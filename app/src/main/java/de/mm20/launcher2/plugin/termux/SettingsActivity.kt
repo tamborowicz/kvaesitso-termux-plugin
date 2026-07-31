@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -39,6 +40,10 @@ class SettingsActivity : ComponentActivity() {
                     val currentCommands = prefs.getString("commands", "") ?: ""
                     var commandsText by remember { mutableStateOf(currentCommands) }
                     var saved by remember { mutableStateOf(false) }
+                    var validationErrors by remember { mutableStateOf<List<String>>(emptyList()) }
+
+                    val disabledBuiltin = remember { BuiltinCommands.loadDisabled(prefs) }
+                    var disabledState by remember { mutableStateOf(disabledBuiltin) }
 
                     Column(
                         modifier = Modifier
@@ -54,6 +59,7 @@ class SettingsActivity : ComponentActivity() {
 
                         HorizontalDivider()
 
+                        // --- User commands section ---
                         Text(
                             text = getString(R.string.settings_commands),
                             style = MaterialTheme.typography.titleMedium
@@ -69,20 +75,34 @@ class SettingsActivity : ComponentActivity() {
                             onValueChange = {
                                 commandsText = it
                                 saved = false
+                                validationErrors = validateCommands(it)
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 120.dp),
                             placeholder = {
-                                Text("df:::df -h\npkg i:::pkg install ")
+                                Text("df::df -h\npkg i::pkg install neovim")
                             },
-                            minLines = 4
+                            minLines = 4,
+                            isError = validationErrors.isNotEmpty(),
+                            supportingText = {
+                                if (validationErrors.isNotEmpty()) {
+                                    Text(
+                                        text = validationErrors.joinToString("\n"),
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
                         )
 
                         Button(
                             onClick = {
-                                prefs.edit().putString("commands", commandsText).apply()
-                                saved = true
+                                val errors = validateCommands(commandsText)
+                                validationErrors = errors
+                                if (errors.isEmpty()) {
+                                    prefs.edit().putString("commands", commandsText).apply()
+                                    saved = true
+                                }
                             }
                         ) {
                             Text(getString(R.string.settings_save))
@@ -98,18 +118,65 @@ class SettingsActivity : ComponentActivity() {
 
                         HorizontalDivider()
 
+                        // --- Built-in commands toggles ---
                         Text(
-                            text = "Built-in commands:\n" +
-                                "pkg update, df, free, top, uptime, ls home, whoami, uname, date, ping google, ifconfig, curl ip, battery, ollama list, ollama ps",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = getString(R.string.settings_builtin),
+                            style = MaterialTheme.typography.titleMedium
                         )
+
+                        BuiltinCommands.commands.forEach { cmd ->
+                            val isEnabled = cmd.label !in disabledState
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = cmd.label,
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Switch(
+                                    checked = isEnabled,
+                                    onCheckedChange = { checked ->
+                                        disabledState = if (checked) {
+                                            disabledState - cmd.label
+                                        } else {
+                                            disabledState + cmd.label
+                                        }
+                                        BuiltinCommands.saveDisabled(prefs, disabledState)
+                                    }
+                                )
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(24.dp))
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Validate user command format. Returns list of error messages (empty if OK).
+     */
+    private fun validateCommands(text: String): List<String> {
+        val errors = mutableListOf<String>()
+        if (text.isBlank()) return errors
+
+        text.lines().forEachIndexed { index, line ->
+            if (line.isBlank()) return@forEachIndexed
+            val parts = line.split("::", limit = 2)
+            if (parts.size != 2) {
+                errors.add("Line ${index + 1}: missing '::' separator")
+            } else if (parts[0].isBlank()) {
+                errors.add("Line ${index + 1}: empty label")
+            } else if (parts[1].isBlank()) {
+                errors.add("Line ${index + 1}: empty command")
+            }
+        }
+        return errors
     }
 
     private fun launchTermuxCommand(command: String) {
@@ -128,6 +195,7 @@ class SettingsActivity : ComponentActivity() {
             }
         } catch (e: Exception) {
             Log.e("TermuxPlugin", "Failed to launch Termux command", e)
+            Toast.makeText(this, getString(R.string.error_launch_failed, e.message), Toast.LENGTH_LONG).show()
         }
     }
 }

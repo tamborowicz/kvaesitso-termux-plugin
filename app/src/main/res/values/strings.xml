@@ -12,4 +12,8 @@
     <string name="settings_commands_desc">One command per line. Format: label::command</string>
     <string name="settings_save">Save</string>
     <string name="settings_saved">Saved</string>
+    <string name="settings_builtin">Built-in commands</string>
+
+    <!-- Errors -->
+    <string name="error_launch_failed">Failed to launch Termux: %1$s</string>
 </resources>

@@ -6,7 +6,7 @@ import android.util.Log
 import de.mm20.launcher2.plugin.config.QueryPluginConfig
 import de.mm20.launcher2.plugin.config.StorageStrategy
 import de.mm20.launcher2.sdk.PluginState
-import de.mm20.launcher2.sdk.base.StringPluginProvider
+import de.mm20.launcher2.sdk.base.SearchParams
 import de.mm20.launcher2.sdk.files.File
 import de.mm20.launcher2.sdk.files.FileProvider
 
@@ -20,7 +20,8 @@ import de.mm20.launcher2.sdk.files.FileProvider
  * Quick commands are stored as a simple text file in the plugin's data dir:
  * one command per line, format: "label::command"
  *
- * Built-in commands (pkg update, df, top, etc.) are always available.
+ * Built-in commands (pkg update, df, top, etc.) are always available
+ * unless individually disabled by the user.
  * User-defined commands from settings are merged in.
  */
 class TermuxCommandProvider : FileProvider(
@@ -34,52 +35,49 @@ class TermuxCommandProvider : FileProvider(
         private const val TERMUX_RUN_COMMAND = "com.termux.RUN_COMMAND"
     }
 
-    /**
-     * Built-in quick commands always available.
-     */
-    private val builtinCommands = listOf(
-        TermuxCommand("pkg update", "pkg update -y && pkg upgrade -y"),
-        TermuxCommand("pkg install", "pkg install "),
-        TermuxCommand("df", "df -h"),
-        TermuxCommand("free", "free -h"),
-        TermuxCommand("top", "top -n 1"),
-        TermuxCommand("uptime", "uptime"),
-        TermuxCommand("ls home", "ls -la ~"),
-        TermuxCommand("whoami", "whoami"),
-        TermuxCommand("uname", "uname -a"),
-        TermuxCommand("date", "date"),
-        TermuxCommand("ping google", "ping -c 4 8.8.8.8"),
-        TermuxCommand("ifconfig", "ifconfig"),
-        TermuxCommand("curl ip", "curl -s ifconfig.me"),
-        TermuxCommand("battery", "cat /sys/class/power_supply/battery/capacity"),
-        TermuxCommand("ollama list", "ollama list"),
-        TermuxCommand("ollama ps", "ollama ps"),
-    )
-
     private var userCommands: List<TermuxCommand> = emptyList()
+    private var disabledBuiltin: Set<String> = emptySet()
 
     override fun onCreate(): Boolean {
-        userCommands = loadUserCommands()
+        val ctx = context
+        if (ctx != null) {
+            val prefs = ctx.getSharedPreferences("termux_commands", android.content.Context.MODE_PRIVATE)
+            userCommands = loadUserCommands()
+            disabledBuiltin = BuiltinCommands.loadDisabled(prefs)
+        }
         return super.onCreate()
     }
 
-    override suspend fun search(query: String, params: de.mm20.launcher2.sdk.base.SearchParams): List<File> {
-        val allCommands = builtinCommands + userCommands
+    override suspend fun search(query: String, params: SearchParams): List<File> {
+        val activeBuiltin = BuiltinCommands.commands.filter { it.label !in disabledBuiltin }
+        val allCommands = activeBuiltin + userCommands
         val q = query.lowercase().trim()
 
         val matches = if (q.isEmpty()) {
-            // No query: return a few suggestions
             allCommands.take(5)
         } else {
             allCommands.filter { cmd ->
-                cmd.label.lowercase().contains(q) || cmd.command.lowercase().contains(q)
+                val label = cmd.label.lowercase()
+                val command = cmd.command.lowercase()
+                // Prefix match gets priority, then contains, then word-boundary
+                label.startsWith(q) ||
+                    command.startsWith(q) ||
+                    label.contains(q) ||
+                    command.contains(q) ||
+                    matchesWordStart(label, q)
+            }.sortedBy { cmd ->
+                // Sort: prefix matches first, then word-start, then contains
+                val label = cmd.label.lowercase()
+                when {
+                    label.startsWith(q) -> 0
+                    matchesWordStart(label, q) -> 1
+                    label.contains(q) -> 2
+                    else -> 3
+                }
             }
         }
 
         return matches.map { cmd ->
-            // We encode the command as a custom URI.
-            // Kvaesitso opens it with ACTION_VIEW, SettingsActivity
-            // catches it and forwards to Termux via RUN_COMMAND service.
             val launchUri = Uri.Builder()
                 .scheme("termux-cmd")
                 .authority("run")
@@ -132,9 +130,12 @@ class TermuxCommandProvider : FileProvider(
             emptyList()
         }
     }
-}
 
-data class TermuxCommand(
-    val label: String,
-    val command: String,
-)
+    /**
+     * Check if query matches the start of any word in the label.
+     * e.g. "pu" matches "pkg update" (word "update" starts with "pu").
+     */
+    private fun matchesWordStart(label: String, query: String): Boolean {
+        return label.split(" ").any { it.startsWith(query) }
+    }
+}

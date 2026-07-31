@@ -1,0 +1,40 @@
+package de.mm20.launcher2.plugin.termux
+
+/**
+ * Single source of truth for built-in quick commands.
+ * Both TermuxCommandProvider and SettingsActivity reference this.
+ */
+object BuiltinCommands {
+
+    val commands: List<TermuxCommand> = listOf(
+        TermuxCommand("pkg update", "pkg update -y && pkg upgrade -y"),
+        TermuxCommand("pkg install", "pkg install "),
+        TermuxCommand("df", "df -h"),
+        TermuxCommand("free", "free -h"),
+        TermuxCommand("top", "top -n 1"),
+        TermuxCommand("uptime", "uptime"),
+        TermuxCommand("ls home", "ls -la ~"),
+        TermuxCommand("whoami", "whoami"),
+        TermuxCommand("uname", "uname -a"),
+        TermuxCommand("date", "date"),
+        TermuxCommand("ping google", "ping -c 4 8.8.8.8"),
+        TermuxCommand("ifconfig", "ifconfig"),
+        TermuxCommand("curl ip", "curl -s ifconfig.me"),
+        TermuxCommand("battery", "cat /sys/class/power_supply/battery/capacity"),
+        TermuxCommand("ollama list", "ollama list"),
+        TermuxCommand("ollama ps", "ollama ps"),
+    )
+
+    /**
+     * Labels of built-in commands that the user has disabled.
+     * Stored in SharedPreferences as a comma-separated set.
+     */
+    fun loadDisabled(prefs: android.content.SharedPreferences): Set<String> {
+        val raw = prefs.getString("disabled_builtin", "") ?: ""
+        return if (raw.isBlank()) emptySet() else raw.split(",").toSet()
+    }
+
+    fun saveDisabled(prefs: android.content.SharedPreferences, disabled: Set<String>) {
+        prefs.edit().putString("disabled_builtin", disabled.joinToString(",")).apply()
+    }
+}
