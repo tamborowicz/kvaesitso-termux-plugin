@@ -118,6 +118,37 @@ class SettingsActivity : ComponentActivity() {
 
                         HorizontalDivider()
 
+                        // --- Shell selector ---
+                        Text(
+                            text = getString(R.string.settings_shell),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            text = getString(R.string.settings_shell_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        val shells = listOf("sh", "bash", "zsh", "fish")
+                        val currentShell = prefs.getString("shell", "sh") ?: "sh"
+                        var selectedShell by remember { mutableStateOf(currentShell) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            shells.forEach { sh ->
+                                FilterChip(
+                                    selected = selectedShell == sh,
+                                    onClick = {
+                                        selectedShell = sh
+                                        prefs.edit().putString("shell", sh).apply()
+                                    },
+                                    label = { Text(sh) }
+                                )
+                            }
+                        }
+
+                        HorizontalDivider()
+
                         // --- Built-in commands toggles ---
                         Text(
                             text = getString(R.string.settings_builtin),
@@ -180,10 +211,13 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private fun launchTermuxCommand(command: String) {
+        val shell = getSharedPreferences("termux_commands", MODE_PRIVATE)
+            .getString("shell", "sh") ?: "sh"
+        val shellPath = "/data/data/com.termux/files/usr/bin/$shell"
         val intent = Intent("com.termux.RUN_COMMAND").apply {
             setClassName("com.termux", "com.termux.app.RunCommandService")
-            putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/sh")
-            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", "$command; exec sh"))
+            putExtra("com.termux.RUN_COMMAND_PATH", shellPath)
+            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", "$command; exec $shell"))
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", false)
             putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
         }

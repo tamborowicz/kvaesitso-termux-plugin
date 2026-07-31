@@ -33,7 +33,9 @@
 
         <activity
             android:name=".SettingsActivity"
-            android:exported="true">
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true">
             <intent-filter>
                 <action android:name="de.mm20.launcher2.action.PLUGIN_SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />

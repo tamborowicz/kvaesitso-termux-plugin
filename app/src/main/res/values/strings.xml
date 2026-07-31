@@ -13,6 +13,8 @@
     <string name="settings_save">Save</string>
     <string name="settings_saved">Saved</string>
     <string name="settings_builtin">Built-in commands</string>
+    <string name="settings_shell">Default shell</string>
+    <string name="settings_shell_desc">Shell used when launching commands</string>
 
     <!-- Errors -->
     <string name="error_launch_failed">Failed to launch Termux: %1$s</string>
