@@ -139,3 +139,8 @@ class TermuxCommandProvider : FileProvider(
         return label.split(" ").any { it.startsWith(query) }
     }
 }
+
+data class TermuxCommand(
+    val label: String,
+    val command: String,
+)
