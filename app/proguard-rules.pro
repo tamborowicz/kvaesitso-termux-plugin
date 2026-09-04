@@ -1,10 +1,9 @@
-# ProGuard rules for Termux Kvaesitso Plugin
-# Keep plugin SDK classes (don't strip, they come from a dependency)
+# Keep plugin SDK classes (accessed via reflection by Kvaesitso)
 -keep class de.mm20.launcher2.sdk.** { *; }
--keep class de.mm20.launcher2.plugin.config.** { *; }
+-keep class de.mm20.launcher2.plugin.** { *; }
 
-# Keep the ContentProvider and Activity (accessed by name from manifest)
--keep class de.mm20.launcher2.plugin.termux.TermuxCommandProvider { *; }
--keep class de.mm20.launcher2.plugin.termux.SettingsActivity { *; }
--keep class de.mm20.launcher2.plugin.termux.BuiltinCommands { *; }
--keep class de.mm20.launcher2.plugin.termux.TermuxCommand { *; }
+# Keep Termux RUN_COMMAND intent constants
+-keep class com.termux.** { *; }
+
+# Kotlin metadata
+-keepattributes *Annotation*, SourceFile,LineNumberTable

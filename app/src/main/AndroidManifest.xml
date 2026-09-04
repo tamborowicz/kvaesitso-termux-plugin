@@ -34,8 +34,7 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true">
+            android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="de.mm20.launcher2.action.PLUGIN_SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -51,6 +50,7 @@
             android:name=".TermuxCommandProvider"
             android:authorities="de.mm20.launcher2.plugin.termux.commands"
             android:exported="true"
+            android:grantUriPermission="false"
             android:label="@string/plugin_name">
             <intent-filter>
                 <action android:name="de.mm20.launcher2.action.PLUGIN" />

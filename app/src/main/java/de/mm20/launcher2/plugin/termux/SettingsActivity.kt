@@ -147,6 +147,32 @@ class SettingsActivity : ComponentActivity() {
                             }
                         }
 
+                        // Stay in shell toggle
+                        val stayInShell = prefs.getBoolean("stay_in_shell", true)
+                        var stayState by remember { mutableStateOf(stayInShell) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = getString(R.string.settings_stay_in_shell),
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Switch(
+                                checked = stayState,
+                                onCheckedChange = {
+                                    stayState = it
+                                    prefs.edit().putBoolean("stay_in_shell", it).apply()
+                                }
+                            )
+                        }
+                        Text(
+                            text = getString(R.string.settings_stay_in_shell_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
                         HorizontalDivider()
 
                         // --- Built-in commands toggles ---
@@ -211,13 +237,19 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private fun launchTermuxCommand(command: String) {
-        val shell = getSharedPreferences("termux_commands", MODE_PRIVATE)
-            .getString("shell", "sh") ?: "sh"
+        val prefs = getSharedPreferences("termux_commands", MODE_PRIVATE)
+        val shell = prefs.getString("shell", "sh") ?: "sh"
+        val stayInShell = prefs.getBoolean("stay_in_shell", true)
         val shellPath = "/data/data/com.termux/files/usr/bin/$shell"
+        val shellArgs = if (stayInShell) {
+            arrayOf("-c", "$command; exec $shell")
+        } else {
+            arrayOf("-c", command)
+        }
         val intent = Intent("com.termux.RUN_COMMAND").apply {
             setClassName("com.termux", "com.termux.app.RunCommandService")
             putExtra("com.termux.RUN_COMMAND_PATH", shellPath)
-            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", "$command; exec $shell"))
+            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", shellArgs)
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", false)
             putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
         }

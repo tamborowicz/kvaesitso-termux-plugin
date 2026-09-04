@@ -15,6 +15,8 @@
     <string name="settings_builtin">Built-in commands</string>
     <string name="settings_shell">Default shell</string>
     <string name="settings_shell_desc">Shell used when launching commands</string>
+    <string name="settings_stay_in_shell">Stay in shell after command</string>
+    <string name="settings_stay_in_shell_desc">Keep the terminal open after the command finishes. Disable to close automatically.</string>
 
     <!-- Errors -->
     <string name="error_launch_failed">Failed to launch Termux: %1$s</string>

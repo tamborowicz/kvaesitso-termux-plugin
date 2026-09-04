@@ -8,7 +8,6 @@ object BuiltinCommands {
 
     val commands: List<TermuxCommand> = listOf(
         TermuxCommand("pkg update", "pkg update -y && pkg upgrade -y"),
-        TermuxCommand("pkg install", "pkg install "),
         TermuxCommand("df", "df -h"),
         TermuxCommand("free", "free -h"),
         TermuxCommand("top", "top -n 1"),
@@ -18,9 +17,9 @@ object BuiltinCommands {
         TermuxCommand("uname", "uname -a"),
         TermuxCommand("date", "date"),
         TermuxCommand("ping google", "ping -c 4 8.8.8.8"),
-        TermuxCommand("ifconfig", "ifconfig"),
+        TermuxCommand("ip addr", "ip addr"),
         TermuxCommand("curl ip", "curl -s ifconfig.me"),
-        TermuxCommand("battery", "cat /sys/class/power_supply/battery/capacity"),
+        TermuxCommand("battery", "termux-battery-status 2>/dev/null || cat /sys/class/power_supply/battery/capacity 2>/dev/null && echo '%'"),
         TermuxCommand("ollama list", "ollama list"),
         TermuxCommand("ollama ps", "ollama ps"),
     )
