@@ -50,7 +50,7 @@
             android:name=".TermuxCommandProvider"
             android:authorities="de.mm20.launcher2.plugin.termux.commands"
             android:exported="true"
-            android:grantUriPermission="false"
+            android:grantUriPermissions="false"
             android:label="@string/plugin_name">
             <intent-filter>
                 <action android:name="de.mm20.launcher2.action.PLUGIN" />
