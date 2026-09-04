@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "de.mm20.launcher2.plugin.termux"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "de.mm20.launcher2.plugin.termux"
