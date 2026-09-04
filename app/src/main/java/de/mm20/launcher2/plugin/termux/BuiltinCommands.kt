@@ -19,7 +19,7 @@ object BuiltinCommands {
         TermuxCommand("ping google", "ping -c 4 8.8.8.8"),
         TermuxCommand("ip addr", "ip addr"),
         TermuxCommand("curl ip", "curl -s ifconfig.me"),
-        TermuxCommand("battery", "termux-battery-status 2>/dev/null || cat /sys/class/power_supply/battery/capacity 2>/dev/null && echo '%'"),
+        TermuxCommand("battery", "termux-battery-status 2>/dev/null | grep -o '\"percentage\":[^,}]*' || cat /sys/class/power_supply/battery/capacity 2>/dev/null"),
         TermuxCommand("ollama list", "ollama list"),
         TermuxCommand("ollama ps", "ollama ps"),
     )
