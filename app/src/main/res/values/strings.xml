@@ -5,6 +5,7 @@
     <string name="plugin_name">Termux</string>
     <string name="plugin_description">Search and run shell commands in Termux</string>
     <string name="plugin_state_setup_required">Install Termux to use this plugin.</string>
+    <string name="plugin_state_permission_required">Grant the Termux RUN_COMMAND permission to this plugin. Run once from a PC: adb shell pm grant de.mm20.launcher2.plugin.termux com.termux.permission.RUN_COMMAND</string>
 
     <!-- Settings activity -->
     <string name="settings_title">Termux Plugin Settings</string>

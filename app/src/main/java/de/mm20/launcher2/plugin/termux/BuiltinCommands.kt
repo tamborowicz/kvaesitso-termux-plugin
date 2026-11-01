@@ -7,7 +7,8 @@ package de.mm20.launcher2.plugin.termux
 object BuiltinCommands {
 
     val commands: List<TermuxCommand> = listOf(
-        TermuxCommand("pkg update", "pkg update -y && pkg upgrade -y"),
+        // `pkg` does not accept -y for update; pass it only to upgrade.
+        TermuxCommand("pkg update", "pkg update && pkg upgrade -y"),
         TermuxCommand("df", "df -h"),
         TermuxCommand("free", "free -h"),
         TermuxCommand("top", "top -n 1"),
@@ -19,7 +20,8 @@ object BuiltinCommands {
         TermuxCommand("ping google", "ping -c 4 8.8.8.8"),
         TermuxCommand("ip addr", "ip addr"),
         TermuxCommand("curl ip", "curl -s ifconfig.me"),
-        TermuxCommand("battery", "termux-battery-status 2>/dev/null | grep -o '\"percentage\":[^,}]*' || cat /sys/class/power_supply/battery/capacity 2>/dev/null"),
+        // Extract just the numeric percentage (termux-battery-status JSON or sysfs fallback).
+        TermuxCommand("battery", "termux-battery-status 2>/dev/null | grep -o '\"percentage\":[0-9]*' | grep -o '[0-9]*' || cat /sys/class/power_supply/battery/capacity 2>/dev/null"),
         TermuxCommand("ollama list", "ollama list"),
         TermuxCommand("ollama ps", "ollama ps"),
     )

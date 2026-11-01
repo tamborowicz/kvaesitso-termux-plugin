@@ -9,7 +9,7 @@ directly from the launcher's search bar.
 - Adds a **FileSearch** plugin that returns shell commands as search results
 - Type "df", "top", "pkg update", "ollama list" etc. in Kvaesitso's search bar
 - Tap a result to execute the command in Termux
-- 16 built-in quick commands
+- 15 built-in quick commands
 - Add your own custom commands in the plugin settings
 - Toggle individual built-in commands on/off
 - Smart search: prefix match > word-start match > contains match
@@ -17,8 +17,8 @@ directly from the launcher's search bar.
 ## Built-in commands
 
 ```
-pkg update, pkg install, df, free, top, uptime, ls home,
-whoami, uname, date, ping google, ifconfig, curl ip,
+pkg update, df, free, top, uptime, ls home,
+whoami, uname, date, ping google, ip addr, curl ip,
 battery, ollama list, ollama ps
 ```
 
@@ -42,13 +42,37 @@ Or build via GitHub Actions (fork this repo, push, download the artifact).
 
 ## Install
 
-1. Build or download the APK
-2. Install it: `pm install -r app-debug.apk` or tap the APK
-3. Open Kvaesitso Settings > Plugins
-4. Find "Termux integration" and enable it
-5. Grant the permission when prompted
-6. Enable "File search" in search settings if not already enabled
-7. Type a command name in the search bar
+1. Build or download the APK.
+2. Install it via `adb` or by tapping the APK in a file manager:
+   ```bash
+   adb install -r app-debug.apk
+   ```
+3. Open Kvaesitso Settings > Plugins.
+4. Find "Termux integration" and enable it.
+5. Enable "File search" in search settings if it is not already enabled.
+6. Type a command name in the search bar.
+
+### Termux permission setup
+
+The plugin needs the `com.termux.permission.RUN_COMMAND` permission to start commands in Termux. Termux does **not** show a runtime permission dialog for this permission.
+
+1. In Termux, ensure `~/.termux/termux.properties` contains:
+   ```properties
+   allow-external-apps=true
+   ```
+   Then restart Termux.
+2. Grant the permission once from a PC connected via USB debugging:
+   ```bash
+   adb shell pm grant de.mm20.launcher2.plugin.termux com.termux.permission.RUN_COMMAND
+   ```
+   The grant survives reinstalls of the plugin.
+
+### Updating the plugin
+
+APKs built by GitHub Actions are signed with an ephemeral debug key that changes every run. If you installed a locally signed build, updating from a CI artifact will fail with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. To update:
+
+- uninstall the old plugin and install the new one, or
+- keep a single local `debug.keystore` and build locally.
 
 ## Custom commands
 

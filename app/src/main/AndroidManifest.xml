@@ -15,8 +15,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TermuxPlugin"
-        tools:targetApi="34">
+        android:theme="@style/Theme.TermuxPlugin">
 
         <meta-data
             android:name="de.mm20.launcher2.plugin.label"

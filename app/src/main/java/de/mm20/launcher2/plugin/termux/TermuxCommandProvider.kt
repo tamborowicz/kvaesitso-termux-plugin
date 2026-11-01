@@ -1,6 +1,7 @@
 package de.mm20.launcher2.plugin.termux
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.Log
 import de.mm20.launcher2.plugin.config.QueryPluginConfig
@@ -103,6 +104,16 @@ class TermuxCommandProvider : FileProvider(
                 context.getString(R.string.plugin_state_setup_required)
             )
         }
+
+        // RUN_COMMAND is a signature-level permission of Termux and must be granted
+        // once via adb; there is no runtime dialog. Show setup hint until granted.
+        if (context.checkSelfPermission("com.termux.permission.RUN_COMMAND") != PackageManager.PERMISSION_GRANTED) {
+            return PluginState.SetupRequired(
+                Intent(context, SettingsActivity::class.java),
+                context.getString(R.string.plugin_state_permission_required)
+            )
+        }
+
         return PluginState.Ready()
     }
 
